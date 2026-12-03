@@ -12,6 +12,10 @@ out/
 **/.env
 **/.env.*
 
+# Allow example environment files
+!.env.example
+!**/.env.example
+
 # Logs
 *.log
 npm-debug.log*
