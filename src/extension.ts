@@ -1,7 +1,14 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as dotenv from 'dotenv';
-import { registerCodeReviewerCommand } from './commands/codeReviewerCommand';
+import { registerCodeReviewerCommand } from './ui/commands/codeReviewerCommand';
+import { registerCommitWatcher } from './ui/commitWatcher';
+import { publishDiagnostics } from './ui/diagnostics';
+import { registerDecorationRefresh, updateDecorations } from './ui/decorations';
+import { FindingsPanel } from './ui/findingsPanel';
+import { registerSaveWatcher } from './ui/saveWatcher';
+import { registerStandardsCommands } from './ui/standardsPanel';
+import { initHistory } from './engine/history/historyClient';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -31,8 +38,27 @@ export function activate(context: vscode.ExtensionContext) {
 
 	});
 
+	const diagnosticCollection = vscode.languages.createDiagnosticCollection('codeadvisor');
+	context.subscriptions.push(diagnosticCollection);
+
+	const findingsPanel = new FindingsPanel(context.workspaceState);
+	context.subscriptions.push(
+		vscode.window.registerWebviewViewProvider(FindingsPanel.viewType, findingsPanel)
+	);
+
+	const restored = findingsPanel.getRestoredResult();
+	if (restored) {
+		publishDiagnostics(diagnosticCollection, restored.folder, restored.findings);
+		updateDecorations(restored.findings);
+	}
+
 	// comando para revisar el codigo de todo el proyecto (workspace)
-	registerCodeReviewerCommand(context);
+	registerCodeReviewerCommand(context, diagnosticCollection, findingsPanel);
+	registerCommitWatcher(context, diagnosticCollection, findingsPanel);
+	registerDecorationRefresh(context);
+	registerSaveWatcher(context, diagnosticCollection, findingsPanel);
+	registerStandardsCommands(context);
+	initHistory(context.globalState, String(context.extension.packageJSON.version)); // historial de hallazgos (apagado si HISTORY_API_URL esta vacia)
 
 	context.subscriptions.push(disposable); //Se registran los comandos
 }
