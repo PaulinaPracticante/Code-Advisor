@@ -52,6 +52,12 @@ Mientras esté vacía, la extensión no manda ni consulta nada. Si pusiste `API_
 | `GET /api/history/analyses/:id/findings` | el panel | hallazgos de un commit con su estado: nuevo, persiste o resuelto |
 | `GET /api/health` | cualquiera | revisa que la API y la base estén arriba (no pide token) |
 
+## Página de estado
+
+`public/index.html` es una página estática que muestra si la API y la base de datos responden. Consulta `GET /api/health` al abrirse y cada 30 segundos.
+En Plesk, la raíz del documento debe apuntar a `server/public`: así el servidor web solo entrega esa página y todas las rutas `/api/*` llegan a Express.
+Con `npm run dev` no se ve, porque Express no sirve archivos estáticos.
+
 ## Seguridad
 
 Es mínima a propósito: la contraseña del panel es lo que protege la pantalla. El `API_TOKEN` es opcional, un solo valor compartido
