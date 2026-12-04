@@ -29,8 +29,8 @@ function isDuplicateEntry(error: unknown): boolean {
 //crea el repo si no existe y regresa su id; si ya existia solo actualiza el nombre
 async function upsertRepo(connection: PoolConnection, repo: RepoInput): Promise<number> {
 	const [result] = await connection.query<ResultSetHeader>(
-		'INSERT INTO repos (name, remote_url) VALUES (?, ?) AS new_repo ' +
-		'ON DUPLICATE KEY UPDATE name = new_repo.name, id = LAST_INSERT_ID(id)',
+		'INSERT INTO repos (name, remote_url) VALUES (?, ?) ' +
+		'ON DUPLICATE KEY UPDATE name = VALUES(name), id = LAST_INSERT_ID(id)',
 		[repo.name, repo.remoteUrl]
 	);
 	return result.insertId;
